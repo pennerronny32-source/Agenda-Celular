@@ -22,14 +22,32 @@
     </div>
 
     <section id="calendarGrid" class="calendar-grid"></section>
-
+<section id="alarmBanner" class="alarm-banner hidden">
+  <div class="alarm-info">
+    <strong id="alarmTitle">¡Recordatorio!</strong>
+    <p id="alarmDetail"></p>
+  </div>
+  <div class="alarm-actions">
+    <button id="snoozeAlarmBtn" type="button">+5 min</button>
+    <button id="stopAlarmBtn" type="button">Detener</button>
+  </div>
+</section>
     <section class="day-panel">
       <h2 id="selectedDateLabel">Selecciona un día</h2>
       <form id="taskForm" class="task-form">
-        <input id="taskTime" type="time" />
+        <input id="taskTime" type="time" /><select id="taskNotifyBefore" aria-label="Avisar antes">
+  <option value="0">A la hora</option>
+  <option value="1440">1 día antes</option>
+  <option value="60">1 hora antes</option>
+  <option value="15">15 min antes</option>
+</select>
         <input id="taskInput" type="text" placeholder="Ej: Reunión, trámite, compra..." required />
         <button type="submit">Agregar</button>
       </form>
+<div class="notify-bar">
+  <button id="enableNotifBtn" type="button" class="secondary-btn">Activar avisos en el celular</button>
+  <span id="notifStatus" class="notify-status">Alarma activa al abrir/usar la app</span>
+</div>
       <ul id="taskList" class="task-list"></ul>
     </section>
   </main>

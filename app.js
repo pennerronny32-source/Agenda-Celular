@@ -1,8 +1,14 @@
 const STORAGE_KEY = "mi_agenda_eventos_v1";
+const TRIGGERED_KEY = "mi_agenda_alertas_disparadas_v1";
 
 let currentDate = new Date();
 let selectedDateStr = formatDateKey(new Date());
 let eventsByDate = loadEvents();
+let triggeredAlerts = loadTriggered();
+
+let alarmInterval = null;
+let audioCtx = null;
+let snoozeTimeout = null;
 
 const monthTitle = document.getElementById("monthTitle");
 const calendarGrid = document.getElementById("calendarGrid");
@@ -11,8 +17,24 @@ const nextMonthBtn = document.getElementById("nextMonth");
 const selectedDateLabel = document.getElementById("selectedDateLabel");
 const taskForm = document.getElementById("taskForm");
 const taskTime = document.getElementById("taskTime");
+const taskNotifyBefore = document.getElementById("taskNotifyBefore");
 const taskInput = document.getElementById("taskInput");
 const taskList = document.getElementById("taskList");
+
+const enableNotifBtn = document.getElementById("enableNotifBtn");
+const notifStatus = document.getElementById("notifStatus");
+const alarmBanner = document.getElementById("alarmBanner");
+const alarmTitle = document.getElementById("alarmTitle");
+const alarmDetail = document.getElementById("alarmDetail");
+const snoozeAlarmBtn = document.getElementById("snoozeAlarmBtn");
+const stopAlarmBtn = document.getElementById("stopAlarmBtn");
+
+const NOTIFY_LABELS = {
+  0: "A la hora",
+  1440: "1 día antes",
+  60: "1 hora antes",
+  15: "15 min antes"
+};
 
 function formatDateKey(date) {
   const y = date.getFullYear();
@@ -33,6 +55,106 @@ function saveEvents() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(eventsByDate));
 }
 
+function loadTriggered() {
+  try {
+    return JSON.parse(localStorage.getItem(TRIGGERED_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveTriggered() {
+  localStorage.setItem(TRIGGERED_KEY, JSON.stringify(triggeredAlerts));
+}
+
+function getEventDateTime(dateKey, timeStr) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const [hh, mm] = (timeStr || "09:00").split(":").map(Number);
+  return new Date(y, m - 1, d, hh, mm, 0, 0);
+}
+
+function playBeep() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.35);
+  } catch {
+    // Ignorar si el navegador bloquea audio sin interacción previa
+  }
+}
+
+function startAlarm(titleText, detailText) {
+  alarmTitle.textContent = titleText;
+  alarmDetail.textContent = detailText;
+  alarmBanner.classList.remove("hidden");
+
+  if (navigator.vibrate) {
+    navigator.vibrate([300, 150, 300]);
+  }
+
+  playBeep();
+  clearInterval(alarmInterval);
+  alarmInterval = setInterval(playBeep, 1800);
+}
+
+function stopAlarm() {
+  clearInterval(alarmInterval);
+  alarmInterval = null;
+  alarmBanner.classList.add("hidden");
+}
+
+function triggerSystemNotification(title, body) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(title, { body });
+    } catch {
+      // Fallback visual en pantalla
+    }
+  }
+}
+
+function checkDueReminders() {
+  const now = new Date();
+  let changed = false;
+
+  Object.entries(eventsByDate).forEach(([dateKey, tasks]) => {
+    tasks.forEach((task) => {
+      if (task.done) return;
+      const offsetMinutes = Number(task.notifyBefore || 0);
+      const eventDate = getEventDateTime(dateKey, task.time || "09:00");
+      const alertTime = new Date(eventDate.getTime() - offsetMinutes * 60 * 1000);
+      const alertId = `${dateKey}_${task.id || task.title}_${offsetMinutes}`;
+
+      const diffMs = now.getTime() - alertTime.getTime();
+      if (diffMs >= 0 && diffMs <= 12 * 60 * 60 * 1000 && !triggeredAlerts[alertId]) {
+        triggeredAlerts[alertId] = true;
+        changed = true;
+
+        const label = NOTIFY_LABELS[offsetMinutes] || "Recordatorio";
+        const detail = `${task.title} — Fecha: ${dateKey}${task.time ? ` a las ${task.time}` : ""} (${label})`;
+        startAlarm("⏰ Alarma de agenda", detail);
+        triggerSystemNotification("⏰ Alarma de agenda", detail);
+      }
+    });
+  });
+
+  if (changed) {
+    saveTriggered();
+  }
+}
+
 function renderCalendar() {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -45,7 +167,6 @@ function renderCalendar() {
   calendarGrid.innerHTML = "";
 
   const firstDayOfMonth = new Date(year, month, 1);
-  // Convertir Domingo (0) a índice 6 para que la semana empiece en Lunes (0)
   const startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const todayKey = formatDateKey(new Date());
@@ -113,10 +234,16 @@ function renderTasks() {
       renderTasks();
     });
 
+    const textWrap = document.createElement("div");
     const text = document.createElement("span");
     text.textContent = task.time ? `${task.time} — ${task.title}` : task.title;
 
-    left.append(checkbox, text);
+    const meta = document.createElement("small");
+    meta.className = "task-meta";
+    meta.textContent = `Aviso: ${NOTIFY_LABELS[task.notifyBefore || 0] || "A la hora"}`;
+
+    textWrap.append(text, meta);
+    left.append(checkbox, textWrap);
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
@@ -138,6 +265,34 @@ function renderTasks() {
   });
 }
 
+enableNotifBtn.addEventListener("click", async () => {
+  playBeep();
+  if (!("Notification" in window)) {
+    notifStatus.textContent = "Este navegador no soporta notificaciones externas";
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  notifStatus.textContent =
+    permission === "granted"
+      ? "Avisos activados (al abrir o usar la app)"
+      : "Permiso no concedido; sonará en pantalla";
+});
+
+stopAlarmBtn.addEventListener("click", () => {
+  clearTimeout(snoozeTimeout);
+  stopAlarm();
+});
+
+snoozeAlarmBtn.addEventListener("click", () => {
+  const currentTitle = alarmTitle.textContent;
+  const currentDetail = alarmDetail.textContent;
+  stopAlarm();
+  clearTimeout(snoozeTimeout);
+  snoozeTimeout = setTimeout(() => {
+    startAlarm(currentTitle, `${currentDetail} (Pospuesto 5 min)`);
+  }, 5 * 60 * 1000);
+});
+
 taskForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const title = taskInput.value.trim();
@@ -148,18 +303,20 @@ taskForm.addEventListener("submit", (e) => {
   }
 
   eventsByDate[selectedDateStr].push({
+    id: Date.now(),
     time: taskTime.value,
+    notifyBefore: Number(taskNotifyBefore.value || 0),
     title,
     done: false
   });
 
-  // Ordenar por hora si se indicó
   eventsByDate[selectedDateStr].sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
 
   saveEvents();
   taskInput.value = "";
   renderCalendar();
   renderTasks();
+  checkDueReminders();
 });
 
 prevMonthBtn.addEventListener("click", () => {
@@ -172,5 +329,13 @@ nextMonthBtn.addEventListener("click", () => {
   renderCalendar();
 });
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    checkDueReminders();
+  }
+});
+
 renderCalendar();
 renderTasks();
+checkDueReminders();
+setInterval(checkDueReminders, 15000);
