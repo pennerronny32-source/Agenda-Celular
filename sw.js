@@ -7,7 +7,7 @@ const ASSETS = [
   "/Agenda-Celular/manifest.json",
   "/Agenda-Celular/icon.svg",
   "/Agenda-Celular/1000929474.jpeg",
-  "/Agenda-Celular/1000929501.jpeg"
+  "/Agenda-Celular/1000252536.jpg"
 ];
 
 self.addEventListener("install", (event) => {
