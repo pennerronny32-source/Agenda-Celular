@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Agenda</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="top-bar">
+      <button id="prevMonth" aria-label="Mes anterior">◀</button>
+      <h1 id="monthTitle">Mes Año</h1>
+      <button id="nextMonth" aria-label="Mes siguiente">▶</button>
+    </header>
+
+    <div class="weekdays">
+      <span>Lun</span><span>Mar</span><span>Mié</span>
+      <span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+    </div>
+
+    <section id="calendarGrid" class="calendar-grid"></section>
+
+    <section class="day-panel">
+      <h2 id="selectedDateLabel">Selecciona un día</h2>
+      <form id="taskForm" class="task-form">
+        <input id="taskTime" type="time" />
+        <input id="taskInput" type="text" placeholder="Ej: Reunión, trámite, compra..." required />
+        <button type="submit">Agregar</button>
+      </form>
+      <ul id="taskList" class="task-list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
