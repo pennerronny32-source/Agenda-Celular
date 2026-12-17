@@ -356,3 +356,114 @@ renderCalendar();
 renderTasks();
 checkDueReminders();
 setInterval(checkDueReminders, 15000);
+
+// --- VISTA DE CÁMARA Y GALERÍA ---
+const openCameraBtn = document.getElementById("openCameraBtn");
+const backFromCameraBtn = document.getElementById("backFromCameraBtn");
+const cameraView = document.getElementById("cameraView");
+const homeViewEl = document.getElementById("homeView");
+const agendaViewEl = document.getElementById("agendaView");
+const cameraInput = document.getElementById("cameraInput");
+const photoGallery = document.getElementById("photoGallery");
+const cameraStatus = document.getElementById("cameraStatus");
+
+const PHOTOS_KEY = "mi_agenda_fotos_v1";
+
+function loadPhotos() {
+  try {
+    return JSON.parse(localStorage.getItem(PHOTOS_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function savePhotos(list) {
+  localStorage.setItem(PHOTOS_KEY, JSON.stringify(list));
+}
+
+function renderPhotos() {
+  const photos = loadPhotos();
+  photoGallery.innerHTML = "";
+  if (photos.length === 0) {
+    photoGallery.innerHTML = '<p class="notify-status">Aún no hay fotos guardadas.</p>';
+    return;
+  }
+  photos.forEach((photo, index) => {
+    const card = document.createElement("div");
+    card.className = "photo-card";
+    card.innerHTML = `
+      <img src="${photo.data}" alt="Foto ${index + 1}" />
+      <div class="photo-meta">
+        <span>${photo.date}</span>
+        <button type="button" class="delete-photo-btn" data-index="${index}">Borrar</button>
+      </div>
+    `;
+    photoGallery.appendChild(card);
+  });
+
+  photoGallery.querySelectorAll(".delete-photo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.index);
+      const updated = loadPhotos();
+      updated.splice(idx, 1);
+      savePhotos(updated);
+      renderPhotos();
+    });
+  });
+}
+
+if (openCameraBtn && cameraView) {
+  openCameraBtn.addEventListener("click", () => {
+    homeViewEl.classList.add("hidden");
+    agendaViewEl.classList.add("hidden");
+    cameraView.classList.remove("hidden");
+    renderPhotos();
+  });
+}
+
+if (backFromCameraBtn && cameraView) {
+  backFromCameraBtn.addEventListener("click", () => {
+    cameraView.classList.add("hidden");
+    homeViewEl.classList.remove("hidden");
+  });
+}
+
+if (cameraInput) {
+  cameraInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        // Comprime un poco la foto para que no llene el localStorage
+        const canvas = document.createElement("canvas");
+        const maxWidth = 800;
+        const scale = Math.min(1, maxWidth / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const compressedData = canvas.toDataURL("image/jpeg", 0.7);
+        const photos = loadPhotos();
+        photos.unshift({
+          data: compressedData,
+          date: new Date().toLocaleString()
+        });
+
+        try {
+          savePhotos(photos);
+          cameraStatus.textContent = "Foto guardada ✅";
+          renderPhotos();
+        } catch {
+          cameraStatus.textContent = "No hay más espacio. Borra alguna foto.";
+        }
+        cameraInput.value = "";
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}

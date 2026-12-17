@@ -335,3 +335,57 @@ body {
   font-size: 1.1rem;
   font-weight: 700;
 }
+
+.camera-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.camera-trigger-btn {
+  display: inline-block;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 700;
+  padding: 14px 22px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.photo-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.photo-card {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #38bdf8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.photo-card img {
+  width: 100%;
+  display: block;
+}
+
+.photo-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.delete-photo-btn {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}

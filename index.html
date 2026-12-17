@@ -20,27 +20,10 @@
         <span class="menu-label">Agenda</span>
       </button>
 
-      <button type="button" class="menu-card disabled-card" disabled>
-        <span class="menu-icon">📝</span>
-        <span class="menu-label">Próximamente</span>
-      </button>
-    </div>
-  </section>
-    <!-- VISTA 1: MENÚ DE INICIO -->
-  <section id="homeView" class="home-view">
-    <h1 class="home-title">Mi App</h1>
-    <p class="home-subtitle">Elige una sección para entrar</p>
-
-    <div class="menu-grid">
-      <button id="openAgendaBtn" type="button" class="menu-card active-card">
-        <span class="menu-icon">📅</span>
-        <span class="menu-label">Agenda</span>
-      </button>
-
-      <button type="button" class="menu-card disabled-card" disabled>
-        <span class="menu-icon">📝</span>
-        <span class="menu-label">Próximamente</span>
-      </button>
+      <button id="openCameraBtn" type="button" class="menu-card active-card">
+  <span class="menu-icon">📷</span>
+  <span class="menu-label">Cámara</span>
+</button>
     </div>
   </section>
 
@@ -90,6 +73,29 @@
 </div>
       <ul id="taskList" class="task-list"></ul>
     </section>
+    <!-- VISTA 3: CÁMARA Y FOTOS -->
+<section id="cameraView" class="hidden">
+  <div class="nav-bar">
+    <button id="backFromCameraBtn" type="button" class="secondary-btn">← Inicio</button>
+    <span class="nav-bar-title">Cámara</span>
+  </div>
+
+  <div class="camera-panel">
+    <label for="cameraInput" class="camera-trigger-btn">
+      📷 Sacar foto rápido
+    </label>
+    <input
+      id="cameraInput"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      class="hidden"
+    />
+    <p id="cameraStatus" class="notify-status">Las fotos se guardan en esta app</p>
+  </div>
+
+  <div id="photoGallery" class="photo-gallery"></div>
+</section>
   </main>
 
   <script src="app.js"></script>
