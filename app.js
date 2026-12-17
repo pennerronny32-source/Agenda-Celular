@@ -360,6 +360,7 @@ setInterval(checkDueReminders, 15000);
 // --- VISTA DE CÁMARA Y GALERÍA ---
 const openCameraBtn = document.getElementById("openCameraBtn");
 const backFromCameraBtn = document.getElementById("backFromCameraBtn");
+const takePhotoBtn = document.getElementById("takePhotoBtn");
 const cameraView = document.getElementById("cameraView");
 const homeViewEl = document.getElementById("homeView");
 const agendaViewEl = document.getElementById("agendaView");
@@ -388,6 +389,7 @@ function renderPhotos() {
     photoGallery.innerHTML = '<p class="notify-status">Aún no hay fotos guardadas.</p>';
     return;
   }
+
   photos.forEach((photo, index) => {
     const card = document.createElement("div");
     card.className = "photo-card";
@@ -427,13 +429,13 @@ if (backFromCameraBtn && cameraView) {
     homeViewEl.classList.remove("hidden");
   });
 }
-const takePhotoBtn = document.getElementById("takePhotoBtn");
+
 if (takePhotoBtn && cameraInput) {
   takePhotoBtn.addEventListener("click", () => {
     cameraInput.click();
   });
 }
-```[span_6](start_span)[span_6](end_span)
+
 if (cameraInput) {
   cameraInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -443,7 +445,6 @@ if (cameraInput) {
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        // Comprime un poco la foto para que no llene el localStorage
         const canvas = document.createElement("canvas");
         const maxWidth = 800;
         const scale = Math.min(1, maxWidth / img.width);
