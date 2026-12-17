@@ -472,3 +472,4 @@ if (cameraInput) {
     };
     reader.readAsDataURL(file);
   });
+}
