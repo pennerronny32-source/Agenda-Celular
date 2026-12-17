@@ -81,16 +81,17 @@
   </div>
 
   <div class="camera-panel">
-    <label for="cameraInput" class="camera-trigger-btn">
-      📷 Sacar foto rápido
-    </label>
-    <input
-      id="cameraInput"
-      type="file"
-      accept="image/*"
-      capture="environment"
-      class="hidden"
-    />
+    <button id="takePhotoBtn" type="button" class="camera-trigger-btn">
+  📷 Sacar foto rápido
+</button>
+<input
+  id="cameraInput"
+  type="file"
+  accept="image/*"
+  capture="environment"
+  style="display: none;"
+/>
+```[span_5](start_span)[span_5](end_span)
     <p id="cameraStatus" class="notify-status">Las fotos se guardan en esta app</p>
   </div>
 

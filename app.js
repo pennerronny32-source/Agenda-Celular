@@ -427,7 +427,13 @@ if (backFromCameraBtn && cameraView) {
     homeViewEl.classList.remove("hidden");
   });
 }
-
+const takePhotoBtn = document.getElementById("takePhotoBtn");
+if (takePhotoBtn && cameraInput) {
+  takePhotoBtn.addEventListener("click", () => {
+    cameraInput.click();
+  });
+}
+```[span_6](start_span)[span_6](end_span)
 if (cameraInput) {
   cameraInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -466,4 +472,3 @@ if (cameraInput) {
     };
     reader.readAsDataURL(file);
   });
-}
