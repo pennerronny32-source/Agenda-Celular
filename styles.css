@@ -4,12 +4,11 @@
 }
 
 body {
-  margin: 0;
-  background: #12151c;
-  color: #f3f4f6;
-  display: flex;
-  justify-content: center;
-  padding: 12px;
+  background-image: url("1000929474.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 .app {
@@ -74,12 +73,12 @@ body {
 }
 
 .day-btn.today {
-  border-color: #38bdf8;
+  border-color: #1c3844;
   font-weight: 700;
 }
 
 .day-btn.selected {
-  background: #2563eb;
+  background: #1c3844;
   color: #fff;
 }
 
@@ -257,7 +256,7 @@ body {
 
 .task-meta {
   font-size: 0.76rem;
-  color: #38bdf8;
+  color: #1c3844;
   display: block;
 }.hidden {
   display: none !important;
@@ -300,7 +299,7 @@ body {
 
 .menu-card.active-card:hover,
 .menu-card.active-card:active {
-  border-color: #38bdf8;
+  border-color: #00e244;
   background: #252c3b;
 }
 

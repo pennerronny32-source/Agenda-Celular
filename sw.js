@@ -1,11 +1,12 @@
-const CACHE_NAME = "mi-agenda-cache-v2";
+const CACHE_NAME = "mi-agenda-cache-v4";
 const ASSETS = [
   "/Agenda-Celular/",
   "/Agenda-Celular/index.html",
   "/Agenda-Celular/styles.css",
   "/Agenda-Celular/app.js",
   "/Agenda-Celular/manifest.json",
-  "/Agenda-Celular/icon.svg"
+  "/Agenda-Celular/icon.svg",
+  "/Agenda-Celular/1000929474.jpeg"
 ];
 
 self.addEventListener("install", (event) => {
