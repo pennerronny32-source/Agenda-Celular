@@ -1,6 +1,23 @@
 const STORAGE_KEY = "mi_agenda_eventos_v1";
 const TRIGGERED_KEY = "mi_agenda_alertas_disparadas_v1";
+const homeView = document.getElementById("homeView");
+const agendaView = document.getElementById("agendaView");
+const openAgendaBtn = document.getElementById("openAgendaBtn");
+const backHomeBtn = document.getElementById("backHomeBtn");
 
+if (openAgendaBtn) {
+  openAgendaBtn.addEventListener("click", () => {
+    if (homeView) homeView.classList.add("hidden");
+    if (agendaView) agendaView.classList.remove("hidden");
+  });
+}
+
+if (backHomeBtn) {
+  backHomeBtn.addEventListener("click", () => {
+    if (agendaView) agendaView.classList.add("hidden");
+    if (homeView) homeView.classList.remove("hidden");
+  });
+}
 let currentDate = new Date();
 let selectedDateStr = formatDateKey(new Date());
 let eventsByDate = loadEvents();

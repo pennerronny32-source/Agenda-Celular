@@ -9,7 +9,23 @@
 <link rel="manifest" href="/Agenda-Celular/manifest.json" />
 </head>
 <body>
-  <main class="app">#homeView 
+  <main class="app"><!-- VISTA 1: MENÚ DE INICIO -->
+  <section id="homeView" class="home-view">
+    <h1 class="home-title">Mi App</h1>
+    <p class="home-subtitle">Elige una sección para entrar</p>
+
+    <div class="menu-grid">
+      <button id="openAgendaBtn" type="button" class="menu-card active-card">
+        <span class="menu-icon">📅</span>
+        <span class="menu-label">Agenda</span>
+      </button>
+
+      <button type="button" class="menu-card disabled-card" disabled>
+        <span class="menu-icon">📝</span>
+        <span class="menu-label">Próximamente</span>
+      </button>
+    </div>
+  </section>
     <!-- VISTA 1: MENÚ DE INICIO -->
   <section id="homeView" class="home-view">
     <h1 class="home-title">Mi App</h1>

@@ -259,4 +259,73 @@ body {
   font-size: 0.76rem;
   color: #38bdf8;
   display: block;
+}.hidden {
+  display: none !important;
+}
+
+.home-view {
+  text-align: center;
+  padding: 24px 8px;
+}
+
+.home-title {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+}
+
+.home-subtitle {
+  margin: 0 0 24px;
+  color: #9ca3af;
+  font-size: 0.92rem;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.menu-card {
+  background: #1b202c;
+  border: 1px solid #374151;
+  border-radius: 16px;
+  padding: 24px 12px;
+  color: #f3f4f6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.menu-card.active-card:hover,
+.menu-card.active-card:active {
+  border-color: #38bdf8;
+  background: #252c3b;
+}
+
+.menu-card.disabled-card {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.menu-icon {
+  font-size: 2.2rem;
+}
+
+.menu-label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.nav-bar-title {
+  font-size: 1.1rem;
+  font-weight: 700;
 }
