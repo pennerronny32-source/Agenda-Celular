@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi Agenda</title>
   <link rel="stylesheet" href="styles.css" />
+  <meta name="theme-color" content="#1b202c" />
+<link rel="manifest" href="/Agenda-Celular/manifest.json" />
 </head>
 <body>
   <main class="app">
@@ -33,5 +35,12 @@
   </main>
 
   <script src="app.js"></script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/Agenda-Celular/sw.js").catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
