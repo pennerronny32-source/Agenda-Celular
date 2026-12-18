@@ -1,4 +1,4 @@
-const CACHE_NAME = "mi-agenda-cache-v10";
+const CACHE_NAME = "mi-agenda-cache-v11";
 const ASSETS = [
   "/Agenda-Celular/",
   "/Agenda-Celular/index.html",
