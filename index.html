@@ -41,6 +41,11 @@
         <span class="menu-icon">📊</span>
         <span class="menu-label">Resumen Moto</span>
       </button>
+
+      <button id="openTripsBtn" type="button" class="menu-card active-card menu-card-wide">
+        <span class="menu-icon">🗺️</span>
+        <span class="menu-label">Viajes Moto</span>
+      </button>
     </section>
 
     <!-- VISTA 2: AGENDA -->
@@ -208,6 +213,77 @@
 
       <h2 class="moto-box-title">Historial completo de cargas</h2>
       <ul id="motoHistoryList" class="moto-fuel-list"></ul>
+    </section>
+
+    <!-- VISTA 7: VIAJES MOTO -->
+    <section id="tripsView" class="hidden">
+      <div class="nav-bar">
+        <button id="backFromTripsBtn" type="button" class="secondary-btn">← Inicio</button>
+        <span class="nav-bar-title">Viajes Moto</span>
+      </div>
+
+      <div class="moto-stats">
+        <div class="moto-stat-card">
+          <span class="moto-stat-label">Total viajes</span>
+          <strong id="tripsCount" class="moto-stat-value">0</strong>
+        </div>
+        <div class="moto-stat-card">
+          <span class="moto-stat-label">Km en viajes</span>
+          <strong id="tripsTotalKm" class="moto-stat-value">0 km</strong>
+        </div>
+      </div>
+
+      <form id="tripForm" class="moto-card-box">
+        <h2 class="moto-box-title">Registrar viaje</h2>
+
+        <div>
+          <label for="tripDestination" class="moto-label">Destino / Ruta</label>
+          <input
+            id="tripDestination"
+            type="text"
+            placeholder="Ej: Campo 9 → Asunción"
+            required
+          />
+        </div>
+
+        <div class="moto-km-grid">
+          <div>
+            <label for="tripDate" class="moto-label">Fecha de salida</label>
+            <input id="tripDate" type="date" required />
+          </div>
+          <div>
+            <label for="tripStartTime" class="moto-label">Hora de salida</label>
+            <input id="tripStartTime" type="time" required />
+          </div>
+        </div>
+
+        <div class="moto-km-grid">
+          <div>
+            <label for="tripStartKm" class="moto-label">Km al salir</label>
+            <input id="tripStartKm" type="number" step="0.1" min="0" placeholder="Ej: 12500" required />
+          </div>
+          <div>
+            <label for="tripEndTime" class="moto-label">Hora de llegada</label>
+            <input id="tripEndTime" type="time" required />
+          </div>
+        </div>
+
+        <div>
+          <label for="tripEndKm" class="moto-label">Km al llegar</label>
+          <input id="tripEndKm" type="number" step="0.1" min="0" placeholder="Ej: 12720" required />
+        </div>
+
+        <button type="submit" class="moto-add-btn">Guardar viaje</button>
+      </form>
+
+      <p id="tripsStatus" class="notify-status"></p>
+      <div id="tripsList" class="trips-list"></div>
+    </section>
+
+    <section id="dailyVerseBox" class="daily-verse-box" aria-live="polite">
+      <span class="daily-verse-label">Versículo del día</span>
+      <p id="dailyVerseText" class="daily-verse-text"></p>
+      <small id="dailyVerseRef" class="daily-verse-ref"></small>
     </section>
 
     <footer class="app-footer">

@@ -2,6 +2,7 @@ const STORAGE_KEY = "mi_agenda_eventos_v1";
 const TRIGGERED_KEY = "mi_agenda_alertas_disparadas_v1";
 const NOTES_KEY = "mi_agenda_notas_v1";
 const MOTO_LOGS_KEY = "mi_agenda_moto_logs_v1";
+const MOTO_TRIPS_KEY = "mi_agenda_moto_trips_v1";
 
 const homeView = document.getElementById("homeView");
 const agendaView = document.getElementById("agendaView");
@@ -9,6 +10,7 @@ const cameraView = document.getElementById("cameraView");
 const notesView = document.getElementById("notesView");
 const motoView = document.getElementById("motoView");
 const motoStatsView = document.getElementById("motoStatsView");
+const tripsView = document.getElementById("tripsView");
 
 const openAgendaBtn = document.getElementById("openAgendaBtn");
 const backHomeBtn = document.getElementById("backHomeBtn");
@@ -20,9 +22,11 @@ const openMotoBtn = document.getElementById("openMotoBtn");
 const backFromMotoBtn = document.getElementById("backFromMotoBtn");
 const openMotoStatsBtn = document.getElementById("openMotoStatsBtn");
 const backFromMotoStatsBtn = document.getElementById("backFromMotoStatsBtn");
+const openTripsBtn = document.getElementById("openTripsBtn");
+const backFromTripsBtn = document.getElementById("backFromTripsBtn");
 
 function showView(targetView) {
-  [homeView, agendaView, cameraView, notesView, motoView, motoStatsView].forEach((view) => {
+  [homeView, agendaView, cameraView, notesView, motoView, motoStatsView, tripsView].forEach((view) => {
     if (view) view.classList.add("hidden");
   });
   if (targetView) targetView.classList.remove("hidden");
@@ -59,6 +63,14 @@ if (openMotoStatsBtn) {
   });
 }
 if (backFromMotoStatsBtn) backFromMotoStatsBtn.addEventListener("click", () => showView(homeView));
+if (openTripsBtn) {
+  openTripsBtn.addEventListener("click", () => {
+    showView(tripsView);
+    initTripDefaultsIfEmpty();
+    renderTrips();
+  });
+}
+if (backFromTripsBtn) backFromTripsBtn.addEventListener("click", () => showView(homeView));
 
 let currentDate = new Date();
 let selectedDateStr = formatDateKey(new Date());
@@ -646,7 +658,7 @@ function computeSegments(sortedLogs) {
         fromDate: prev.date,
         toDate: next.date,
         kmDiff,
-        amount: Number(prev.amount), // El tanque cargado en `prev` cubre el tramo hasta `next`
+        amount: Number(prev.amount),
         costPerKm: Number(prev.amount) / kmDiff
       });
     }
@@ -825,3 +837,173 @@ if (motoLogForm) {
     renderMoto();
   });
 }
+
+// --- VIAJES MOTO ---
+const tripForm = document.getElementById("tripForm");
+const tripDestination = document.getElementById("tripDestination");
+const tripDate = document.getElementById("tripDate");
+const tripStartTime = document.getElementById("tripStartTime");
+const tripStartKm = document.getElementById("tripStartKm");
+const tripEndTime = document.getElementById("tripEndTime");
+const tripEndKm = document.getElementById("tripEndKm");
+const tripsStatus = document.getElementById("tripsStatus");
+const tripsList = document.getElementById("tripsList");
+const tripsCount = document.getElementById("tripsCount");
+const tripsTotalKm = document.getElementById("tripsTotalKm");
+
+function loadTrips() {
+  try {
+    const trips = JSON.parse(localStorage.getItem(MOTO_TRIPS_KEY)) || [];
+    return Array.isArray(trips) ? trips : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTrips(trips) {
+  localStorage.setItem(MOTO_TRIPS_KEY, JSON.stringify(trips));
+}
+
+function initTripDefaultsIfEmpty() {
+  if (tripDate && !tripDate.value) {
+    tripDate.value = formatDateKey(new Date());
+  }
+}
+
+function computeTripMinutes(startTime, endTime) {
+  if (!startTime || !endTime) return null;
+  const [sh, sm] = startTime.split(":").map(Number);
+  const [eh, em] = endTime.split(":").map(Number);
+  let diff = (eh * 60 + em) - (sh * 60 + sm);
+  if (diff < 0) diff += 24 * 60;
+  return diff;
+}
+
+function formatDuration(minutes) {
+  if (minutes === null || Number.isNaN(minutes)) return "—";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return `${h} h ${m} min (${minutes} min)`;
+}
+
+function renderTrips() {
+  const trips = loadTrips();
+  const totalKm = trips.reduce((acc, t) => acc + Number(t.kmDiff || 0), 0);
+
+  if (tripsCount) tripsCount.textContent = String(trips.length);
+  if (tripsTotalKm) tripsTotalKm.textContent = `${totalKm.toLocaleString("es-ES")} km`;
+
+  if (!tripsList) return;
+  tripsList.innerHTML = "";
+
+  if (trips.length === 0) {
+    tripsList.innerHTML = '<p class="notify-status">Aún no hay viajes registrados.</p>';
+    return;
+  }
+
+  trips.forEach((trip) => {
+    const card = document.createElement("article");
+    card.className = "trip-card";
+    const speedText = trip.avgSpeed ? `${trip.avgSpeed.toFixed(1)} km/h` : "—";
+
+    card.innerHTML = `
+      <div class="trip-card-header">
+        <h3 class="trip-card-title">${escapeHtml(trip.destination)}</h3>
+        <button type="button" class="delete-photo-btn" data-id="${escapeHtml(trip.id)}">Borrar</button>
+      </div>
+      <div class="moto-month-grid">
+        <span>Fecha: <strong>${escapeHtml(trip.date)}</strong></span>
+        <span>Distancia: <strong>${Number(trip.kmDiff).toLocaleString("es-ES")} km</strong></span>
+        <span>Salida: <strong>${escapeHtml(trip.startTime)} (${Number(trip.startKm).toLocaleString("es-ES")} km)</strong></span>
+        <span>Llegada: <strong>${escapeHtml(trip.endTime)} (${Number(trip.endKm).toLocaleString("es-ES")} km)</strong></span>
+        <span>Tiempo: <strong>${escapeHtml(formatDuration(trip.durationMin))}</strong></span>
+        <span>Promedio: <strong>${escapeHtml(speedText)}</strong></span>
+      </div>
+    `;
+    tripsList.appendChild(card);
+  });
+
+  tripsList.querySelectorAll(".delete-photo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const updated = loadTrips().filter((t) => String(t.id) !== String(id));
+      saveTrips(updated);
+      if (tripsStatus) tripsStatus.textContent = "Viaje eliminado";
+      renderTrips();
+    });
+  });
+}
+
+if (tripForm) {
+  tripForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const destination = tripDestination ? tripDestination.value.trim() : "";
+    const dateVal = tripDate && tripDate.value ? tripDate.value : formatDateKey(new Date());
+    const startTimeVal = tripStartTime ? tripStartTime.value : "";
+    const endTimeVal = tripEndTime ? tripEndTime.value : "";
+    const startKmVal = tripStartKm ? Number(tripStartKm.value) : NaN;
+    const endKmVal = tripEndKm ? Number(tripEndKm.value) : NaN;
+
+    if (!destination || Number.isNaN(startKmVal) || Number.isNaN(endKmVal)) return;
+    if (endKmVal <= startKmVal) {
+      if (tripsStatus) tripsStatus.textContent = "El km de llegada debe ser mayor al de salida.";
+      return;
+    }
+
+    const kmDiff = endKmVal - startKmVal;
+    const durationMin = computeTripMinutes(startTimeVal, endTimeVal);
+    const avgSpeed = durationMin && durationMin > 0 ? kmDiff / (durationMin / 60) : null;
+
+    const trips = loadTrips();
+    trips.unshift({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      destination,
+      date: dateVal,
+      startTime: startTimeVal,
+      endTime: endTimeVal,
+      startKm: startKmVal,
+      endKm: endKmVal,
+      kmDiff,
+      durationMin,
+      avgSpeed
+    });
+
+    saveTrips(trips);
+    if (tripDestination) tripDestination.value = "";
+    if (tripStartKm) tripStartKm.value = "";
+    if (tripEndKm) tripEndKm.value = "";
+    if (tripsStatus) tripsStatus.textContent = "Viaje guardado ✅";
+    renderTrips();
+  });
+}
+
+// --- VERSÍCULO DEL DÍA ---
+const DAILY_VERSES = [
+  { ref: "Salmo 23", text: "Confianza y guía en medio del camino, incluso cuando el trayecto exige calma." },
+  { ref: "Proverbios 3:5-6", text: "Apóyate en dirección firme más que en tu propia ansiedad; tus pasos encontrarán rumbo." },
+  { ref: "Josué 1:9", text: "Valentía y serenidad para avanzar: no estás solo en lo que toca enfrentar." },
+  { ref: "Filipenses 4:13", text: "Fuerza suficiente para sostener tanto los días livianos como las cargas pesadas." },
+  { ref: "Isaías 40:31", text: "Renovación de aliento para quienes siguen caminando sin rendirse." },
+  { ref: "Mateo 6:34", text: "Atiende lo de hoy sin adelantarte a tormentas que todavía no existen." },
+  { ref: "Salmo 121:8", text: "Cuidado constante al salir y al regresar, en cada tramo del recorrido." }
+];
+
+function getDayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  return Math.floor(diff / (1000 * 60 * 60 * 24));
+}
+
+function renderDailyVerse() {
+  const textEl = document.getElementById("dailyVerseText");
+  const refEl = document.getElementById("dailyVerseRef");
+  if (!textEl || !refEl || DAILY_VERSES.length === 0) return;
+
+  const idx = getDayOfYear(new Date()) % DAILY_VERSES.length;
+  const item = DAILY_VERSES[idx];
+  textEl.textContent = `“${item.text}”`;
+  refEl.textContent = item.ref;
+}
+
+renderDailyVerse();

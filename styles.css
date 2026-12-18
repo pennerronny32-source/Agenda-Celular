@@ -314,6 +314,11 @@ body {
   border-color: #00e244;
 }
 
+.menu-card.disabled-card {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .menu-icon {
   font-size: 2.2rem;
 }
@@ -461,7 +466,7 @@ body {
   color: #cbd5e1;
 }
 
-/* --- MOTO & RESUMEN --- */
+/* --- MOTO, RESUMEN & VIAJES --- */
 .moto-label {
   display: block;
   font-size: 0.8rem;
@@ -543,7 +548,8 @@ body {
 }
 
 .moto-fuel-list,
-.moto-monthly-list {
+.moto-monthly-list,
+.trips-list {
   list-style: none;
   padding: 0;
   margin: 8px 0 0;
@@ -563,19 +569,32 @@ body {
   gap: 8px;
 }
 
-.moto-month-card {
+.moto-month-card,
+.trip-card {
   background: rgba(15, 23, 42, 0.48);
   border: 1px solid rgba(56, 189, 248, 0.35);
   border-radius: 12px;
   padding: 12px;
+}
+
+.moto-month-card {
   margin-bottom: 10px;
 }
 
-.moto-month-card h3 {
+.moto-month-card h3,
+.trip-card-title {
   margin: 0 0 6px;
   font-size: 1rem;
   color: #38bdf8;
   text-transform: capitalize;
+}
+
+.trip-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .moto-month-grid {
@@ -586,9 +605,40 @@ body {
   color: #e2e8f0;
 }
 
+/* --- VERSÍCULO DEL DÍA --- */
+.daily-verse-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  text-align: center;
+}
+
+.daily-verse-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.daily-verse-text {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #f1f5f9;
+}
+
+.daily-verse-ref {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
 /* --- PIE DE PÁGINA --- */
 .app-footer {
-  margin-top: 20px;
+  margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
