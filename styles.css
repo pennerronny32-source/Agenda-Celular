@@ -300,14 +300,6 @@ body {
   cursor: pointer;
 }
 
-.menu-card-wide {
-  width: 100%;
-  margin-top: 14px;
-  flex-direction: row;
-  justify-content: center;
-  padding: 18px 16px;
-}
-
 .menu-card.active-card:hover,
 .menu-card.active-card:active {
   background: rgba(15, 23, 42, 0.45);
@@ -463,6 +455,158 @@ body {
 
 .note-card-date {
   font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+/* --- MOTO --- */
+.moto-month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.moto-label {
+  display: block;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.moto-month-input,
+.moto-card-box input {
+  width: 100%;
+  background: rgba(37, 44, 59, 0.65);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 0.92rem;
+}
+
+.moto-month-input {
+  max-width: 180px;
+}
+
+.moto-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.moto-stat-card {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.moto-stat-wide {
+  grid-column: 1 / -1;
+}
+
+.moto-stat-label {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.moto-stat-value {
+  font-size: 1.15rem;
+  color: #38bdf8;
+}
+
+.moto-card-box {
+  background: rgba(37, 44, 59, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.moto-box-title {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.moto-km-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.moto-fuel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.moto-fuel-row input[type="date"] {
+  flex: 1 1 130px;
+}
+
+.moto-fuel-row input[type="number"] {
+  flex: 1 1 150px;
+}
+
+.moto-add-btn {
+  background: rgba(16, 185, 129, 0.88);
+  color: #06281e;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.moto-fuel-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moto-fuel-item {
+  background: rgba(37, 44, 59, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- PIE DE PÁGINA --- */
+.app-footer {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.app-footer-brand {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+}
+
+.app-footer-author {
+  font-size: 0.78rem;
   color: #cbd5e1;
 }
 

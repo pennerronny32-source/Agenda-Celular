@@ -1,11 +1,13 @@
 const STORAGE_KEY = "mi_agenda_eventos_v1";
 const TRIGGERED_KEY = "mi_agenda_alertas_disparadas_v1";
 const NOTES_KEY = "mi_agenda_notas_v1";
+const MOTO_KEY = "mi_agenda_moto_v1";
 
 const homeView = document.getElementById("homeView");
 const agendaView = document.getElementById("agendaView");
 const cameraView = document.getElementById("cameraView");
 const notesView = document.getElementById("notesView");
+const motoView = document.getElementById("motoView");
 
 const openAgendaBtn = document.getElementById("openAgendaBtn");
 const backHomeBtn = document.getElementById("backHomeBtn");
@@ -13,38 +15,40 @@ const openCameraBtn = document.getElementById("openCameraBtn");
 const backFromCameraBtn = document.getElementById("backFromCameraBtn");
 const openNotesBtn = document.getElementById("openNotesBtn");
 const backFromNotesBtn = document.getElementById("backFromNotesBtn");
+const openMotoBtn = document.getElementById("openMotoBtn");
+const backFromMotoBtn = document.getElementById("backFromMotoBtn");
 
 function showView(targetView) {
-  [homeView, agendaView, cameraView, notesView].forEach((view) => {
+  [homeView, agendaView, cameraView, notesView, motoView].forEach((view) => {
     if (view) view.classList.add("hidden");
   });
   if (targetView) targetView.classList.remove("hidden");
 }
 
-if (openAgendaBtn) {
-  openAgendaBtn.addEventListener("click", () => showView(agendaView));
-}
-if (backHomeBtn) {
-  backHomeBtn.addEventListener("click", () => showView(homeView));
-}
+if (openAgendaBtn) openAgendaBtn.addEventListener("click", () => showView(agendaView));
+if (backHomeBtn) backHomeBtn.addEventListener("click", () => showView(homeView));
 if (openCameraBtn) {
   openCameraBtn.addEventListener("click", () => {
     showView(cameraView);
     renderPhotos();
   });
 }
-if (backFromCameraBtn) {
-  backFromCameraBtn.addEventListener("click", () => showView(homeView));
-}
+if (backFromCameraBtn) backFromCameraBtn.addEventListener("click", () => showView(homeView));
 if (openNotesBtn) {
   openNotesBtn.addEventListener("click", () => {
     showView(notesView);
     renderNotes();
   });
 }
-if (backFromNotesBtn) {
-  backFromNotesBtn.addEventListener("click", () => showView(homeView));
+if (backFromNotesBtn) backFromNotesBtn.addEventListener("click", () => showView(homeView));
+if (openMotoBtn) {
+  openMotoBtn.addEventListener("click", () => {
+    showView(motoView);
+    initMotoMonthIfEmpty();
+    renderMoto();
+  });
 }
+if (backFromMotoBtn) backFromMotoBtn.addEventListener("click", () => showView(homeView));
 
 let currentDate = new Date();
 let selectedDateStr = formatDateKey(new Date());
@@ -86,6 +90,13 @@ function formatDateKey(date) {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function getCurrentMonthKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
 }
 
 function escapeHtml(text) {
@@ -572,5 +583,171 @@ if (noteForm) {
     } catch {
       if (notesStatus) notesStatus.textContent = "No se pudo guardar la nota.";
     }
+  });
+}
+
+// --- VISTA DE MOTO (KM Y NAFTA) ---
+const motoMonthInput = document.getElementById("motoMonthInput");
+const motoKmForm = document.getElementById("motoKmForm");
+const motoKmStart = document.getElementById("motoKmStart");
+const motoKmEnd = document.getElementById("motoKmEnd");
+const motoFuelForm = document.getElementById("motoFuelForm");
+const motoFuelDate = document.getElementById("motoFuelDate");
+const motoFuelAmount = document.getElementById("motoFuelAmount");
+const motoFuelList = document.getElementById("motoFuelList");
+const motoStatus = document.getElementById("motoStatus");
+const motoKmDiff = document.getElementById("motoKmDiff");
+const motoTotalCost = document.getElementById("motoTotalCost");
+const motoCostPerKm = document.getElementById("motoCostPerKm");
+
+function loadMotoData() {
+  try {
+    return JSON.parse(localStorage.getItem(MOTO_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveMotoData(data) {
+  localStorage.setItem(MOTO_KEY, JSON.stringify(data));
+}
+
+function initMotoMonthIfEmpty() {
+  const monthKey = getCurrentMonthKey();
+  if (motoMonthInput && !motoMonthInput.value) {
+    motoMonthInput.value = monthKey;
+  }
+  if (motoFuelDate && !motoFuelDate.value) {
+    motoFuelDate.value = formatDateKey(new Date());
+  }
+}
+
+function formatMoney(num) {
+  return Number(num || 0).toLocaleString("es-PY", { maximumFractionDigits: 0 });
+}
+
+function renderMoto() {
+  if (!motoMonthInput) return;
+  const monthKey = motoMonthInput.value || getCurrentMonthKey();
+  const data = loadMotoData();
+  const monthData = data[monthKey] || { kmStart: null, kmEnd: null, refuels: [] };
+
+  if (motoKmStart) {
+    motoKmStart.value = monthData.kmStart ?? "";
+  }
+  if (motoKmEnd) {
+    motoKmEnd.value = monthData.kmEnd ?? "";
+  }
+
+  const refuels = Array.isArray(monthData.refuels) ? monthData.refuels : [];
+  const totalCost = refuels.reduce((acc, item) => acc + Number(item.amount || 0), 0);
+
+  const hasStart = monthData.kmStart !== null && monthData.kmStart !== "" && !Number.isNaN(Number(monthData.kmStart));
+  const hasEnd = monthData.kmEnd !== null && monthData.kmEnd !== "" && !Number.isNaN(Number(monthData.kmEnd));
+  const kmDiff = hasStart && hasEnd ? Number(monthData.kmEnd) - Number(monthData.kmStart) : null;
+
+  if (motoKmDiff) {
+    motoKmDiff.textContent = kmDiff !== null && kmDiff > 0 ? `${kmDiff.toLocaleString("es-ES")} km` : "—";
+  }
+  if (motoTotalCost) {
+    motoTotalCost.textContent = formatMoney(totalCost);
+  }
+  if (motoCostPerKm) {
+    if (kmDiff !== null && kmDiff > 0 && totalCost > 0) {
+      const perKm = totalCost / kmDiff;
+      motoCostPerKm.textContent = `${perKm.toLocaleString("es-PY", { maximumFractionDigits: 1 })} / km`;
+    } else {
+      motoCostPerKm.textContent = "—";
+    }
+  }
+
+  if (!motoFuelList) return;
+  motoFuelList.innerHTML = "";
+
+  if (refuels.length === 0) {
+    motoFuelList.innerHTML = '<li class="moto-fuel-item"><span>Sin cargas registradas este mes.</span></li>';
+    return;
+  }
+
+  refuels.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.className = "moto-fuel-item";
+    li.innerHTML = `
+      <div>
+        <strong>${formatMoney(item.amount)}</strong>
+        <small class="task-meta">${escapeHtml(item.date || "")}</small>
+      </div>
+      <button type="button" class="delete-photo-btn" data-index="${index}">Borrar</button>
+    `;
+    motoFuelList.appendChild(li);
+  });
+
+  motoFuelList.querySelectorAll(".delete-photo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.index);
+      const all = loadMotoData();
+      if (!all[monthKey] || !Array.isArray(all[monthKey].refuels)) return;
+      all[monthKey].refuels.splice(idx, 1);
+      saveMotoData(all);
+      if (motoStatus) motoStatus.textContent = "Carga eliminada";
+      renderMoto();
+    });
+  });
+}
+
+if (motoMonthInput) {
+  motoMonthInput.addEventListener("change", () => {
+    if (motoStatus) motoStatus.textContent = "";
+    renderMoto();
+  });
+}
+
+if (motoKmForm) {
+  motoKmForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const monthKey = motoMonthInput ? motoMonthInput.value || getCurrentMonthKey() : getCurrentMonthKey();
+    const startVal = motoKmStart && motoKmStart.value !== "" ? Number(motoKmStart.value) : null;
+    const endVal = motoKmEnd && motoKmEnd.value !== "" ? Number(motoKmEnd.value) : null;
+
+    if (startVal !== null && endVal !== null && endVal < startVal) {
+      if (motoStatus) motoStatus.textContent = "El km final no puede ser menor al inicial.";
+      return;
+    }
+
+    const all = loadMotoData();
+    const current = all[monthKey] || { kmStart: null, kmEnd: null, refuels: [] };
+    current.kmStart = startVal;
+    current.kmEnd = endVal;
+    all[monthKey] = current;
+    saveMotoData(all);
+
+    if (motoStatus) motoStatus.textContent = "Kilometraje guardado ✅";
+    renderMoto();
+  });
+}
+
+if (motoFuelForm) {
+  motoFuelForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const monthKey = motoMonthInput ? motoMonthInput.value || getCurrentMonthKey() : getCurrentMonthKey();
+    const dateVal = motoFuelDate && motoFuelDate.value ? motoFuelDate.value : formatDateKey(new Date());
+    const amountVal = motoFuelAmount ? Number(motoFuelAmount.value) : 0;
+
+    if (!amountVal || amountVal <= 0) return;
+
+    const all = loadMotoData();
+    const current = all[monthKey] || { kmStart: null, kmEnd: null, refuels: [] };
+    if (!Array.isArray(current.refuels)) current.refuels = [];
+
+    current.refuels.unshift({
+      date: dateVal,
+      amount: amountVal
+    });
+    all[monthKey] = current;
+    saveMotoData(all);
+
+    if (motoFuelAmount) motoFuelAmount.value = "";
+    if (motoStatus) motoStatus.textContent = "Carga de nafta añadida ✅";
+    renderMoto();
   });
 }
