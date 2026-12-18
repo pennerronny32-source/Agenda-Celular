@@ -1,13 +1,14 @@
 const STORAGE_KEY = "mi_agenda_eventos_v1";
 const TRIGGERED_KEY = "mi_agenda_alertas_disparadas_v1";
 const NOTES_KEY = "mi_agenda_notas_v1";
-const MOTO_KEY = "mi_agenda_moto_v1";
+const MOTO_LOGS_KEY = "mi_agenda_moto_logs_v1";
 
 const homeView = document.getElementById("homeView");
 const agendaView = document.getElementById("agendaView");
 const cameraView = document.getElementById("cameraView");
 const notesView = document.getElementById("notesView");
 const motoView = document.getElementById("motoView");
+const motoStatsView = document.getElementById("motoStatsView");
 
 const openAgendaBtn = document.getElementById("openAgendaBtn");
 const backHomeBtn = document.getElementById("backHomeBtn");
@@ -17,9 +18,11 @@ const openNotesBtn = document.getElementById("openNotesBtn");
 const backFromNotesBtn = document.getElementById("backFromNotesBtn");
 const openMotoBtn = document.getElementById("openMotoBtn");
 const backFromMotoBtn = document.getElementById("backFromMotoBtn");
+const openMotoStatsBtn = document.getElementById("openMotoStatsBtn");
+const backFromMotoStatsBtn = document.getElementById("backFromMotoStatsBtn");
 
 function showView(targetView) {
-  [homeView, agendaView, cameraView, notesView, motoView].forEach((view) => {
+  [homeView, agendaView, cameraView, notesView, motoView, motoStatsView].forEach((view) => {
     if (view) view.classList.add("hidden");
   });
   if (targetView) targetView.classList.remove("hidden");
@@ -44,11 +47,18 @@ if (backFromNotesBtn) backFromNotesBtn.addEventListener("click", () => showView(
 if (openMotoBtn) {
   openMotoBtn.addEventListener("click", () => {
     showView(motoView);
-    initMotoMonthIfEmpty();
+    initMotoDateIfEmpty();
     renderMoto();
   });
 }
 if (backFromMotoBtn) backFromMotoBtn.addEventListener("click", () => showView(homeView));
+if (openMotoStatsBtn) {
+  openMotoStatsBtn.addEventListener("click", () => {
+    showView(motoStatsView);
+    renderMotoStats();
+  });
+}
+if (backFromMotoStatsBtn) backFromMotoStatsBtn.addEventListener("click", () => showView(homeView));
 
 let currentDate = new Date();
 let selectedDateStr = formatDateKey(new Date());
@@ -90,13 +100,6 @@ function formatDateKey(date) {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-function getCurrentMonthKey() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  return `${y}-${m}`;
 }
 
 function escapeHtml(text) {
@@ -586,39 +589,37 @@ if (noteForm) {
   });
 }
 
-// --- VISTA DE MOTO (KM Y NAFTA) ---
-const motoMonthInput = document.getElementById("motoMonthInput");
-const motoKmForm = document.getElementById("motoKmForm");
-const motoKmStart = document.getElementById("motoKmStart");
-const motoKmEnd = document.getElementById("motoKmEnd");
-const motoFuelForm = document.getElementById("motoFuelForm");
-const motoFuelDate = document.getElementById("motoFuelDate");
-const motoFuelAmount = document.getElementById("motoFuelAmount");
-const motoFuelList = document.getElementById("motoFuelList");
+// --- MOTO (CARGA CONTINUA POR ODÓMETRO + RESUMEN) ---
+const motoLogForm = document.getElementById("motoLogForm");
+const motoLogDate = document.getElementById("motoLogDate");
+const motoLogKm = document.getElementById("motoLogKm");
+const motoLogAmount = document.getElementById("motoLogAmount");
+const motoLogList = document.getElementById("motoLogList");
 const motoStatus = document.getElementById("motoStatus");
-const motoKmDiff = document.getElementById("motoKmDiff");
-const motoTotalCost = document.getElementById("motoTotalCost");
-const motoCostPerKm = document.getElementById("motoCostPerKm");
 
-function loadMotoData() {
+const motoLastTramoKm = document.getElementById("motoLastTramoKm");
+const motoLastCostPerKm = document.getElementById("motoLastCostPerKm");
+const motoAvgCostPerKm = document.getElementById("motoAvgCostPerKm");
+
+const motoMonthlyCards = document.getElementById("motoMonthlyCards");
+const motoHistoryList = document.getElementById("motoHistoryList");
+
+function loadMotoLogs() {
   try {
-    return JSON.parse(localStorage.getItem(MOTO_KEY)) || {};
+    const logs = JSON.parse(localStorage.getItem(MOTO_LOGS_KEY)) || [];
+    return Array.isArray(logs) ? logs : [];
   } catch {
-    return {};
+    return [];
   }
 }
 
-function saveMotoData(data) {
-  localStorage.setItem(MOTO_KEY, JSON.stringify(data));
+function saveMotoLogs(logs) {
+  localStorage.setItem(MOTO_LOGS_KEY, JSON.stringify(logs));
 }
 
-function initMotoMonthIfEmpty() {
-  const monthKey = getCurrentMonthKey();
-  if (motoMonthInput && !motoMonthInput.value) {
-    motoMonthInput.value = monthKey;
-  }
-  if (motoFuelDate && !motoFuelDate.value) {
-    motoFuelDate.value = formatDateKey(new Date());
+function initMotoDateIfEmpty() {
+  if (motoLogDate && !motoLogDate.value) {
+    motoLogDate.value = formatDateKey(new Date());
   }
 }
 
@@ -626,128 +627,201 @@ function formatMoney(num) {
   return Number(num || 0).toLocaleString("es-PY", { maximumFractionDigits: 0 });
 }
 
-function renderMoto() {
-  if (!motoMonthInput) return;
-  const monthKey = motoMonthInput.value || getCurrentMonthKey();
-  const data = loadMotoData();
-  const monthData = data[monthKey] || { kmStart: null, kmEnd: null, refuels: [] };
+function getSortedLogs(logs) {
+  return [...logs].sort((a, b) => {
+    const d = String(a.date).localeCompare(String(b.date));
+    if (d !== 0) return d;
+    return Number(a.km) - Number(b.km);
+  });
+}
 
-  if (motoKmStart) {
-    motoKmStart.value = monthData.kmStart ?? "";
-  }
-  if (motoKmEnd) {
-    motoKmEnd.value = monthData.kmEnd ?? "";
-  }
-
-  const refuels = Array.isArray(monthData.refuels) ? monthData.refuels : [];
-  const totalCost = refuels.reduce((acc, item) => acc + Number(item.amount || 0), 0);
-
-  const hasStart = monthData.kmStart !== null && monthData.kmStart !== "" && !Number.isNaN(Number(monthData.kmStart));
-  const hasEnd = monthData.kmEnd !== null && monthData.kmEnd !== "" && !Number.isNaN(Number(monthData.kmEnd));
-  const kmDiff = hasStart && hasEnd ? Number(monthData.kmEnd) - Number(monthData.kmStart) : null;
-
-  if (motoKmDiff) {
-    motoKmDiff.textContent = kmDiff !== null && kmDiff > 0 ? `${kmDiff.toLocaleString("es-ES")} km` : "—";
-  }
-  if (motoTotalCost) {
-    motoTotalCost.textContent = formatMoney(totalCost);
-  }
-  if (motoCostPerKm) {
-    if (kmDiff !== null && kmDiff > 0 && totalCost > 0) {
-      const perKm = totalCost / kmDiff;
-      motoCostPerKm.textContent = `${perKm.toLocaleString("es-PY", { maximumFractionDigits: 1 })} / km`;
-    } else {
-      motoCostPerKm.textContent = "—";
+function computeSegments(sortedLogs) {
+  const segments = [];
+  for (let i = 0; i < sortedLogs.length - 1; i++) {
+    const prev = sortedLogs[i];
+    const next = sortedLogs[i + 1];
+    const kmDiff = Number(next.km) - Number(prev.km);
+    if (kmDiff > 0) {
+      segments.push({
+        fromDate: prev.date,
+        toDate: next.date,
+        kmDiff,
+        amount: Number(prev.amount), // El tanque cargado en `prev` cubre el tramo hasta `next`
+        costPerKm: Number(prev.amount) / kmDiff
+      });
     }
   }
+  return segments;
+}
 
-  if (!motoFuelList) return;
-  motoFuelList.innerHTML = "";
+function renderMoto() {
+  const logs = loadMotoLogs();
+  const sorted = getSortedLogs(logs);
+  const segments = computeSegments(sorted);
 
-  if (refuels.length === 0) {
-    motoFuelList.innerHTML = '<li class="moto-fuel-item"><span>Sin cargas registradas este mes.</span></li>';
+  if (segments.length > 0) {
+    const lastSeg = segments[segments.length - 1];
+    if (motoLastTramoKm) motoLastTramoKm.textContent = `${lastSeg.kmDiff.toLocaleString("es-ES")} km`;
+    if (motoLastCostPerKm) {
+      motoLastCostPerKm.textContent = `${lastSeg.costPerKm.toLocaleString("es-PY", { maximumFractionDigits: 1 })} / km`;
+    }
+
+    const totalSegKm = segments.reduce((acc, s) => acc + s.kmDiff, 0);
+    const totalSegCost = segments.reduce((acc, s) => acc + s.amount, 0);
+    if (motoAvgCostPerKm) {
+      motoAvgCostPerKm.textContent = `${(totalSegCost / totalSegKm).toLocaleString("es-PY", { maximumFractionDigits: 1 })} / km`;
+    }
+  } else {
+    if (motoLastTramoKm) motoLastTramoKm.textContent = "—";
+    if (motoLastCostPerKm) motoLastCostPerKm.textContent = "—";
+    if (motoAvgCostPerKm) motoAvgCostPerKm.textContent = "—";
+  }
+
+  if (!motoLogList) return;
+  motoLogList.innerHTML = "";
+
+  if (sorted.length === 0) {
+    motoLogList.innerHTML = '<li class="moto-fuel-item"><span>Registra tu primera carga con km y monto.</span></li>';
     return;
   }
 
-  refuels.forEach((item, index) => {
+  [...sorted].reverse().forEach((item) => {
     const li = document.createElement("li");
     li.className = "moto-fuel-item";
     li.innerHTML = `
       <div>
-        <strong>${formatMoney(item.amount)}</strong>
-        <small class="task-meta">${escapeHtml(item.date || "")}</small>
+        <strong>${Number(item.km).toLocaleString("es-ES")} km</strong> — <span>${formatMoney(item.amount)}</span>
+        <small class="task-meta">${escapeHtml(item.date)}</small>
       </div>
-      <button type="button" class="delete-photo-btn" data-index="${index}">Borrar</button>
+      <button type="button" class="delete-photo-btn" data-id="${escapeHtml(item.id)}">Borrar</button>
     `;
-    motoFuelList.appendChild(li);
+    motoLogList.appendChild(li);
   });
 
-  motoFuelList.querySelectorAll(".delete-photo-btn").forEach((btn) => {
+  motoLogList.querySelectorAll(".delete-photo-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.index);
-      const all = loadMotoData();
-      if (!all[monthKey] || !Array.isArray(all[monthKey].refuels)) return;
-      all[monthKey].refuels.splice(idx, 1);
-      saveMotoData(all);
+      const id = btn.dataset.id;
+      const updated = loadMotoLogs().filter((entry) => String(entry.id) !== String(id));
+      saveMotoLogs(updated);
       if (motoStatus) motoStatus.textContent = "Carga eliminada";
       renderMoto();
     });
   });
 }
 
-if (motoMonthInput) {
-  motoMonthInput.addEventListener("change", () => {
-    if (motoStatus) motoStatus.textContent = "";
-    renderMoto();
+function renderMotoStats() {
+  const logs = loadMotoLogs();
+  const sorted = getSortedLogs(logs);
+  const segments = computeSegments(sorted);
+
+  const byMonth = {};
+  sorted.forEach((entry) => {
+    const monthKey = String(entry.date || "").slice(0, 7) || "Sin fecha";
+    if (!byMonth[monthKey]) {
+      byMonth[monthKey] = {
+        minKm: Number(entry.km),
+        maxKm: Number(entry.km),
+        totalSpent: 0,
+        count: 0
+      };
+    }
+    const km = Number(entry.km);
+    byMonth[monthKey].minKm = Math.min(byMonth[monthKey].minKm, km);
+    byMonth[monthKey].maxKm = Math.max(byMonth[monthKey].maxKm, km);
+    byMonth[monthKey].totalSpent += Number(entry.amount || 0);
+    byMonth[monthKey].count += 1;
   });
-}
 
-if (motoKmForm) {
-  motoKmForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const monthKey = motoMonthInput ? motoMonthInput.value || getCurrentMonthKey() : getCurrentMonthKey();
-    const startVal = motoKmStart && motoKmStart.value !== "" ? Number(motoKmStart.value) : null;
-    const endVal = motoKmEnd && motoKmEnd.value !== "" ? Number(motoKmEnd.value) : null;
+  const months = Object.keys(byMonth).sort().reverse();
+  if (motoMonthlyCards) {
+    motoMonthlyCards.innerHTML = "";
+    if (months.length === 0) {
+      motoMonthlyCards.innerHTML = '<p class="notify-status">Aún no hay datos mensuales.</p>';
+    } else {
+      months.forEach((mKey, idx) => {
+        const info = byMonth[mKey];
+        const prevMonthKey = months[idx + 1];
+        const baseKm = prevMonthKey ? byMonth[prevMonthKey].maxKm : info.minKm;
+        const kmMonth = Math.max(0, info.maxKm - baseKm);
 
-    if (startVal !== null && endVal !== null && endVal < startVal) {
-      if (motoStatus) motoStatus.textContent = "El km final no puede ser menor al inicial.";
+        const monthSegments = segments.filter((s) => String(s.fromDate).startsWith(mKey));
+        const segKm = monthSegments.reduce((acc, s) => acc + s.kmDiff, 0);
+        const segCost = monthSegments.reduce((acc, s) => acc + s.amount, 0);
+        const costPerKmText = segKm > 0
+          ? `${(segCost / segKm).toLocaleString("es-PY", { maximumFractionDigits: 1 })} / km`
+          : "Pendiente próxima carga";
+
+        const [y, m] = mKey.split("-");
+        const label = y && m
+          ? new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" })
+          : mKey;
+
+        const card = document.createElement("div");
+        card.className = "moto-month-card";
+        card.innerHTML = `
+          <h3>${escapeHtml(label)}</h3>
+          <div class="moto-month-grid">
+            <span>Km recorridos: <strong>${kmMonth.toLocaleString("es-ES")} km</strong></span>
+            <span>Nafta cargada: <strong>${formatMoney(info.totalSpent)}</strong></span>
+            <span>Cargas: <strong>${info.count}</strong></span>
+            <span>Costo/km tramo: <strong>${costPerKmText}</strong></span>
+          </div>
+        `;
+        motoMonthlyCards.appendChild(card);
+      });
+    }
+  }
+
+  if (motoHistoryList) {
+    motoHistoryList.innerHTML = "";
+    if (sorted.length === 0) {
+      motoHistoryList.innerHTML = '<li class="moto-fuel-item"><span>Sin cargas en el historial.</span></li>';
       return;
     }
 
-    const all = loadMotoData();
-    const current = all[monthKey] || { kmStart: null, kmEnd: null, refuels: [] };
-    current.kmStart = startVal;
-    current.kmEnd = endVal;
-    all[monthKey] = current;
-    saveMotoData(all);
-
-    if (motoStatus) motoStatus.textContent = "Kilometraje guardado ✅";
-    renderMoto();
-  });
+    [...sorted].reverse().forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "moto-fuel-item";
+      li.innerHTML = `
+        <div>
+          <strong>${escapeHtml(item.date)}</strong> — ${Number(item.km).toLocaleString("es-ES")} km
+          <small class="task-meta">Cargado: ${formatMoney(item.amount)}</small>
+        </div>
+      `;
+      motoHistoryList.appendChild(li);
+    });
+  }
 }
 
-if (motoFuelForm) {
-  motoFuelForm.addEventListener("submit", (e) => {
+if (motoLogForm) {
+  motoLogForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const monthKey = motoMonthInput ? motoMonthInput.value || getCurrentMonthKey() : getCurrentMonthKey();
-    const dateVal = motoFuelDate && motoFuelDate.value ? motoFuelDate.value : formatDateKey(new Date());
-    const amountVal = motoFuelAmount ? Number(motoFuelAmount.value) : 0;
+    const dateVal = motoLogDate && motoLogDate.value ? motoLogDate.value : formatDateKey(new Date());
+    const kmVal = motoLogKm ? Number(motoLogKm.value) : NaN;
+    const amountVal = motoLogAmount ? Number(motoLogAmount.value) : 0;
 
-    if (!amountVal || amountVal <= 0) return;
+    if (Number.isNaN(kmVal) || kmVal < 0 || !amountVal || amountVal <= 0) return;
 
-    const all = loadMotoData();
-    const current = all[monthKey] || { kmStart: null, kmEnd: null, refuels: [] };
-    if (!Array.isArray(current.refuels)) current.refuels = [];
+    const logs = loadMotoLogs();
+    const sorted = getSortedLogs(logs);
+    const lastEntry = sorted[sorted.length - 1];
+    if (lastEntry && kmVal < Number(lastEntry.km) && dateVal >= lastEntry.date) {
+      if (motoStatus) {
+        motoStatus.textContent = `El km (${kmVal}) es menor al último registrado (${lastEntry.km}).`;
+      }
+      return;
+    }
 
-    current.refuels.unshift({
+    logs.push({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       date: dateVal,
+      km: kmVal,
       amount: amountVal
     });
-    all[monthKey] = current;
-    saveMotoData(all);
 
-    if (motoFuelAmount) motoFuelAmount.value = "";
-    if (motoStatus) motoStatus.textContent = "Carga de nafta añadida ✅";
+    saveMotoLogs(logs);
+    if (motoLogAmount) motoLogAmount.value = "";
+    if (motoStatus) motoStatus.textContent = "Carga guardada ✅";
     renderMoto();
   });
 }

@@ -36,9 +36,14 @@
           <span class="menu-label">Moto</span>
         </button>
       </div>
+
+      <button id="openMotoStatsBtn" type="button" class="menu-card active-card menu-card-wide">
+        <span class="menu-icon">📊</span>
+        <span class="menu-label">Resumen Moto</span>
+      </button>
     </section>
 
-    <!-- VISTA 2: AGENDA (oculta al principio) -->
+    <!-- VISTA 2: AGENDA -->
     <section id="agendaView" class="hidden">
       <div class="nav-bar">
         <button id="backHomeBtn" type="button" class="secondary-btn">← Inicio</button>
@@ -143,66 +148,66 @@
       <div id="notesList" class="notes-list"></div>
     </section>
 
-    <!-- VISTA 5: MOTO (KM Y NAFTA) -->
+    <!-- VISTA 5: MOTO (CARGA RÁPIDA POR ODÓMETRO) -->
     <section id="motoView" class="hidden">
       <div class="nav-bar">
         <button id="backFromMotoBtn" type="button" class="secondary-btn">← Inicio</button>
         <span class="nav-bar-title">Moto</span>
       </div>
 
-      <div class="moto-month-bar">
-        <label for="motoMonthInput" class="moto-label">Mes</label>
-        <input id="motoMonthInput" type="month" class="moto-month-input" />
-      </div>
-
       <div class="moto-stats">
         <div class="moto-stat-card">
-          <span class="moto-stat-label">Km recorridos</span>
-          <strong id="motoKmDiff" class="moto-stat-value">—</strong>
+          <span class="moto-stat-label">Último tramo</span>
+          <strong id="motoLastTramoKm" class="moto-stat-value">—</strong>
         </div>
         <div class="moto-stat-card">
-          <span class="moto-stat-label">Total nafta</span>
-          <strong id="motoTotalCost" class="moto-stat-value">0</strong>
+          <span class="moto-stat-label">Costo / km (último)</span>
+          <strong id="motoLastCostPerKm" class="moto-stat-value">—</strong>
         </div>
         <div class="moto-stat-card moto-stat-wide">
-          <span class="moto-stat-label">Costo por km</span>
-          <strong id="motoCostPerKm" class="moto-stat-value">—</strong>
+          <span class="moto-stat-label">Promedio general (tramos cerrados)</span>
+          <strong id="motoAvgCostPerKm" class="moto-stat-value">—</strong>
         </div>
       </div>
 
-      <form id="motoKmForm" class="moto-card-box">
-        <h2 class="moto-box-title">Kilometraje del mes</h2>
+      <form id="motoLogForm" class="moto-card-box">
+        <h2 class="moto-box-title">Registrar carga de nafta</h2>
         <div class="moto-km-grid">
           <div>
-            <label for="motoKmStart" class="moto-label">Inicio del mes</label>
-            <input id="motoKmStart" type="number" step="0.1" min="0" placeholder="Ej: 12450" />
+            <label for="motoLogDate" class="moto-label">Fecha</label>
+            <input id="motoLogDate" type="date" required />
           </div>
           <div>
-            <label for="motoKmEnd" class="moto-label">Fin del mes</label>
-            <input id="motoKmEnd" type="number" step="0.1" min="0" placeholder="Ej: 13200" />
+            <label for="motoLogKm" class="moto-label">Km actuales del tablero</label>
+            <input id="motoLogKm" type="number" step="0.1" min="0" placeholder="Ej: 12850" required />
           </div>
         </div>
-        <button type="submit" class="note-save-btn">Guardar kilómetros</button>
-      </form>
-
-      <form id="motoFuelForm" class="moto-card-box">
-        <h2 class="moto-box-title">Cargar tanque (precio)</h2>
-        <div class="moto-fuel-row">
-          <input id="motoFuelDate" type="date" required />
-          <input
-            id="motoFuelAmount"
-            type="number"
-            step="1"
-            min="1"
-            placeholder="Monto pagado (ej: 85000)"
-            required
-          />
-          <button type="submit" class="moto-add-btn">Añadir</button>
+        <div>
+          <label for="motoLogAmount" class="moto-label">Cuánto pagaste por el tanque</label>
+          <input id="motoLogAmount" type="number" step="1" min="1" placeholder="Ej: 85000" required />
         </div>
+        <button type="submit" class="moto-add-btn">Guardar carga</button>
       </form>
 
       <p id="motoStatus" class="notify-status"></p>
-      <ul id="motoFuelList" class="moto-fuel-list"></ul>
+      <ul id="motoLogList" class="moto-fuel-list"></ul>
+    </section>
+
+    <!-- VISTA 6: RESUMEN MOTO (MENSUAL Y DETALLADO) -->
+    <section id="motoStatsView" class="hidden">
+      <div class="nav-bar">
+        <button id="backFromMotoStatsBtn" type="button" class="secondary-btn">← Inicio</button>
+        <span class="nav-bar-title">Resumen Moto</span>
+      </div>
+
+      <p class="notify-status">
+        Los km por mes se calculan entre la primera y última lectura del mes (o desde el cierre del mes anterior). El costo/km real se calcula por tramo entre cargas.
+      </p>
+
+      <div id="motoMonthlyCards" class="moto-monthly-list"></div>
+
+      <h2 class="moto-box-title">Historial completo de cargas</h2>
+      <ul id="motoHistoryList" class="moto-fuel-list"></ul>
     </section>
 
     <footer class="app-footer">

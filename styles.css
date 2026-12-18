@@ -300,15 +300,18 @@ body {
   cursor: pointer;
 }
 
+.menu-card-wide {
+  width: 100%;
+  margin-top: 14px;
+  flex-direction: row;
+  justify-content: center;
+  padding: 18px 16px;
+}
+
 .menu-card.active-card:hover,
 .menu-card.active-card:active {
   background: rgba(15, 23, 42, 0.45);
   border-color: #00e244;
-}
-
-.menu-card.disabled-card {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .menu-icon {
@@ -458,15 +461,7 @@ body {
   color: #cbd5e1;
 }
 
-/* --- MOTO --- */
-.moto-month-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
+/* --- MOTO & RESUMEN --- */
 .moto-label {
   display: block;
   font-size: 0.8rem;
@@ -474,7 +469,6 @@ body {
   margin-bottom: 4px;
 }
 
-.moto-month-input,
 .moto-card-box input {
   width: 100%;
   background: rgba(37, 44, 59, 0.65);
@@ -483,10 +477,6 @@ body {
   border-radius: 10px;
   padding: 9px 10px;
   font-size: 0.92rem;
-}
-
-.moto-month-input {
-  max-width: 180px;
 }
 
 .moto-stats {
@@ -516,7 +506,7 @@ body {
 }
 
 .moto-stat-value {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   color: #38bdf8;
 }
 
@@ -532,7 +522,7 @@ body {
 }
 
 .moto-box-title {
-  margin: 0;
+  margin: 12px 0 8px;
   font-size: 0.98rem;
 }
 
@@ -542,31 +532,18 @@ body {
   gap: 10px;
 }
 
-.moto-fuel-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.moto-fuel-row input[type="date"] {
-  flex: 1 1 130px;
-}
-
-.moto-fuel-row input[type="number"] {
-  flex: 1 1 150px;
-}
-
 .moto-add-btn {
   background: rgba(16, 185, 129, 0.88);
   color: #06281e;
   font-weight: 700;
   border: none;
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   cursor: pointer;
 }
 
-.moto-fuel-list {
+.moto-fuel-list,
+.moto-monthly-list {
   list-style: none;
   padding: 0;
   margin: 8px 0 0;
@@ -584,6 +561,29 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.moto-month-card {
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.moto-month-card h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: #38bdf8;
+  text-transform: capitalize;
+}
+
+.moto-month-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
 }
 
 /* --- PIE DE PÁGINA --- */
