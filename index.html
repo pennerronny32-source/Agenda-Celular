@@ -26,6 +26,11 @@
           <span class="menu-label">Cámara</span>
         </button>
       </div>
+
+      <button id="openNotesBtn" type="button" class="menu-card active-card menu-card-wide">
+        <span class="menu-icon">📝</span>
+        <span class="menu-label">Notas</span>
+      </button>
     </section>
 
     <!-- VISTA 2: AGENDA (oculta al principio) -->
@@ -104,6 +109,33 @@
       </div>
 
       <div id="photoGallery" class="photo-gallery"></div>
+    </section>
+
+    <!-- VISTA 4: NOTAS -->
+    <section id="notesView" class="hidden">
+      <div class="nav-bar">
+        <button id="backFromNotesBtn" type="button" class="secondary-btn">← Inicio</button>
+        <span class="nav-bar-title">Notas</span>
+      </div>
+
+      <form id="noteForm" class="note-form">
+        <input
+          id="noteTitle"
+          type="text"
+          placeholder="Título (opcional)"
+          maxlength="80"
+        />
+        <textarea
+          id="noteBody"
+          rows="4"
+          placeholder="Escribe tu nota aquí..."
+          required
+        ></textarea>
+        <button type="submit" class="note-save-btn">Guardar nota</button>
+      </form>
+
+      <p id="notesStatus" class="notify-status"></p>
+      <div id="notesList" class="notes-list"></div>
     </section>
   </main>
 

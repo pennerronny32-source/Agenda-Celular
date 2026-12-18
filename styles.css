@@ -298,6 +298,14 @@ body {
   cursor: pointer;
 }
 
+.menu-card-wide {
+  width: 100%;
+  margin-top: 14px;
+  flex-direction: row;
+  justify-content: center;
+  padding: 18px 16px;
+}
+
 .menu-card.active-card:hover,
 .menu-card.active-card:active {
   border-color: #00e244;
@@ -382,6 +390,77 @@ body {
   border-radius: 8px;
   padding: 6px 10px;
   cursor: pointer;
+}
+
+/* --- NOTAS --- */
+.note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.note-form input,
+.note-form textarea {
+  width: 100%;
+  background: #252c3b;
+  color: #fff;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.note-save-btn {
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.note-card {
+  background: #252c3b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.note-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.note-card-title {
+  margin: 0;
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.note-card-body {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-card-date {
+  font-size: 0.76rem;
+  color: #94a3b8;
 }
 
 .hidden {

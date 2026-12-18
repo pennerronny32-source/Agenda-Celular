@@ -1,22 +1,49 @@
 const STORAGE_KEY = "mi_agenda_eventos_v1";
 const TRIGGERED_KEY = "mi_agenda_alertas_disparadas_v1";
+const NOTES_KEY = "mi_agenda_notas_v1";
+
 const homeView = document.getElementById("homeView");
 const agendaView = document.getElementById("agendaView");
+const cameraView = document.getElementById("cameraView");
+const notesView = document.getElementById("notesView");
+
 const openAgendaBtn = document.getElementById("openAgendaBtn");
 const backHomeBtn = document.getElementById("backHomeBtn");
+const openCameraBtn = document.getElementById("openCameraBtn");
+const backFromCameraBtn = document.getElementById("backFromCameraBtn");
+const openNotesBtn = document.getElementById("openNotesBtn");
+const backFromNotesBtn = document.getElementById("backFromNotesBtn");
 
-if (openAgendaBtn) {
-  openAgendaBtn.addEventListener("click", () => {
-    if (homeView) homeView.classList.add("hidden");
-    if (agendaView) agendaView.classList.remove("hidden");
+function showView(targetView) {
+  [homeView, agendaView, cameraView, notesView].forEach((view) => {
+    if (view) view.classList.add("hidden");
   });
+  if (targetView) targetView.classList.remove("hidden");
 }
 
+if (openAgendaBtn) {
+  openAgendaBtn.addEventListener("click", () => showView(agendaView));
+}
 if (backHomeBtn) {
-  backHomeBtn.addEventListener("click", () => {
-    if (agendaView) agendaView.classList.add("hidden");
-    if (homeView) homeView.classList.remove("hidden");
+  backHomeBtn.addEventListener("click", () => showView(homeView));
+}
+if (openCameraBtn) {
+  openCameraBtn.addEventListener("click", () => {
+    showView(cameraView);
+    renderPhotos();
   });
+}
+if (backFromCameraBtn) {
+  backFromCameraBtn.addEventListener("click", () => showView(homeView));
+}
+if (openNotesBtn) {
+  openNotesBtn.addEventListener("click", () => {
+    showView(notesView);
+    renderNotes();
+  });
+}
+if (backFromNotesBtn) {
+  backFromNotesBtn.addEventListener("click", () => showView(homeView));
 }
 
 let currentDate = new Date();
@@ -59,6 +86,14 @@ function formatDateKey(date) {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function loadEvents() {
@@ -359,12 +394,7 @@ checkDueReminders();
 setInterval(checkDueReminders, 15000);
 
 // --- VISTA DE CÁMARA Y GALERÍA ---
-const openCameraBtn = document.getElementById("openCameraBtn");
-const backFromCameraBtn = document.getElementById("backFromCameraBtn");
 const takePhotoBtn = document.getElementById("takePhotoBtn");
-const cameraView = document.getElementById("cameraView");
-const homeViewEl = document.getElementById("homeView");
-const agendaViewEl = document.getElementById("agendaView");
 const cameraInput = document.getElementById("cameraInput");
 const photoGallery = document.getElementById("photoGallery");
 const cameraStatus = document.getElementById("cameraStatus");
@@ -397,7 +427,7 @@ function renderPhotos() {
     card.innerHTML = `
       <img src="${photo.data}" alt="Foto ${index + 1}" />
       <div class="photo-meta">
-        <span>${photo.date}</span>
+        <span>${escapeHtml(photo.date)}</span>
         <button type="button" class="delete-photo-btn" data-index="${index}">Borrar</button>
       </div>
     `;
@@ -412,22 +442,6 @@ function renderPhotos() {
       savePhotos(updated);
       renderPhotos();
     });
-  });
-}
-
-if (openCameraBtn && cameraView) {
-  openCameraBtn.addEventListener("click", () => {
-    if (homeViewEl) homeViewEl.classList.add("hidden");
-    if (agendaViewEl) agendaViewEl.classList.add("hidden");
-    cameraView.classList.remove("hidden");
-    renderPhotos();
-  });
-}
-
-if (backFromCameraBtn && cameraView) {
-  backFromCameraBtn.addEventListener("click", () => {
-    cameraView.classList.add("hidden");
-    if (homeViewEl) homeViewEl.classList.remove("hidden");
   });
 }
 
@@ -473,5 +487,90 @@ if (cameraInput) {
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
+  });
+}
+
+// --- VISTA DE NOTAS ---
+const noteForm = document.getElementById("noteForm");
+const noteTitle = document.getElementById("noteTitle");
+const noteBody = document.getElementById("noteBody");
+const notesList = document.getElementById("notesList");
+const notesStatus = document.getElementById("notesStatus");
+
+function loadNotes() {
+  try {
+    return JSON.parse(localStorage.getItem(NOTES_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveNotes(list) {
+  localStorage.setItem(NOTES_KEY, JSON.stringify(list));
+}
+
+function renderNotes() {
+  if (!notesList) return;
+  const notes = loadNotes();
+  notesList.innerHTML = "";
+
+  if (notes.length === 0) {
+    notesList.innerHTML = '<p class="notify-status">Aún no hay notas guardadas.</p>';
+    return;
+  }
+
+  notes.forEach((note, index) => {
+    const card = document.createElement("article");
+    card.className = "note-card";
+    const titleHtml = note.title
+      ? `<h3 class="note-card-title">${escapeHtml(note.title)}</h3>`
+      : `<h3 class="note-card-title">Sin título</h3>`;
+
+    card.innerHTML = `
+      <div class="note-card-header">
+        ${titleHtml}
+        <button type="button" class="delete-photo-btn" data-index="${index}">Borrar</button>
+      </div>
+      <p class="note-card-body">${escapeHtml(note.body)}</p>
+      <span class="note-card-date">${escapeHtml(note.date)}</span>
+    `;
+    notesList.appendChild(card);
+  });
+
+  notesList.querySelectorAll(".delete-photo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.index);
+      const updated = loadNotes();
+      updated.splice(idx, 1);
+      saveNotes(updated);
+      renderNotes();
+      if (notesStatus) notesStatus.textContent = "Nota eliminada";
+    });
+  });
+}
+
+if (noteForm) {
+  noteForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = noteTitle ? noteTitle.value.trim() : "";
+    const body = noteBody ? noteBody.value.trim() : "";
+    if (!body) return;
+
+    const notes = loadNotes();
+    notes.unshift({
+      title,
+      body,
+      date: new Date().toLocaleString()
+    });
+
+    try {
+      saveNotes(notes);
+      if (noteTitle) noteTitle.value = "";
+      if (noteBody) noteBody.value = "";
+      if (notesStatus) notesStatus.textContent = "Nota guardada ✅";
+      renderNotes();
+    } catch {
+      if (notesStatus) notesStatus.textContent = "No se pudo guardar la nota.";
+    }
   });
 }
