@@ -18,6 +18,7 @@ if (backHomeBtn) {
     if (homeView) homeView.classList.remove("hidden");
   });
 }
+
 let currentDate = new Date();
 let selectedDateStr = formatDateKey(new Date());
 let eventsByDate = loadEvents();
@@ -416,8 +417,8 @@ function renderPhotos() {
 
 if (openCameraBtn && cameraView) {
   openCameraBtn.addEventListener("click", () => {
-    homeViewEl.classList.add("hidden");
-    agendaViewEl.classList.add("hidden");
+    if (homeViewEl) homeViewEl.classList.add("hidden");
+    if (agendaViewEl) agendaViewEl.classList.add("hidden");
     cameraView.classList.remove("hidden");
     renderPhotos();
   });
@@ -426,7 +427,7 @@ if (openCameraBtn && cameraView) {
 if (backFromCameraBtn && cameraView) {
   backFromCameraBtn.addEventListener("click", () => {
     cameraView.classList.add("hidden");
-    homeViewEl.classList.remove("hidden");
+    if (homeViewEl) homeViewEl.classList.remove("hidden");
   });
 }
 
@@ -462,10 +463,10 @@ if (cameraInput) {
 
         try {
           savePhotos(photos);
-          cameraStatus.textContent = "Foto guardada ✅";
+          if (cameraStatus) cameraStatus.textContent = "Foto guardada ✅";
           renderPhotos();
         } catch {
-          cameraStatus.textContent = "No hay más espacio. Borra alguna foto.";
+          if (cameraStatus) cameraStatus.textContent = "No hay más espacio. Borra alguna foto.";
         }
         cameraInput.value = "";
       };

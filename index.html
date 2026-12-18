@@ -6,106 +6,114 @@
   <title>Mi Agenda</title>
   <link rel="stylesheet" href="styles.css" />
   <meta name="theme-color" content="#1b202c" />
-<link rel="manifest" href="/Agenda-Celular/manifest.json" />
+  <link rel="manifest" href="/Agenda-Celular/manifest.json" />
 </head>
 <body>
-  <main class="app"><!-- VISTA 1: MENÚ DE INICIO -->
-  <section id="homeView" class="home-view">
-    <h1 class="home-title">Mi App</h1>
-    <p class="home-subtitle">Elige una sección para entrar</p>
+  <main class="app">
+    <!-- VISTA 1: MENÚ DE INICIO -->
+    <section id="homeView" class="home-view">
+      <h1 class="home-title">Mi App</h1>
+      <p class="home-subtitle">Elige una sección para entrar</p>
 
-    <div class="menu-grid">
-      <button id="openAgendaBtn" type="button" class="menu-card active-card">
-        <span class="menu-icon">📅</span>
-        <span class="menu-label">Agenda</span>
-      </button>
+      <div class="menu-grid">
+        <button id="openAgendaBtn" type="button" class="menu-card active-card">
+          <span class="menu-icon">📅</span>
+          <span class="menu-label">Agenda</span>
+        </button>
 
-      <button id="openCameraBtn" type="button" class="menu-card active-card">
-  <span class="menu-icon">📷</span>
-  <span class="menu-label">Cámara</span>
-</button>
-    </div>
-  </section>
-
-  <!-- VISTA 2: AGENDA (oculta al principio) -->
-  <section id="agendaView" class="hidden">
-    <div class="nav-bar">
-      <button id="backHomeBtn" type="button" class="secondary-btn">← Inicio</button>
-      <span class="nav-bar-title">Agenda</span>
-    </div>
-    <header class="top-bar">
-      <button id="prevMonth" aria-label="Mes anterior">◀</button>
-      <h1 id="monthTitle">Mes Año</h1>
-      <button id="nextMonth" aria-label="Mes siguiente">▶</button>
-    </header>
-
-    <div class="weekdays">
-      <span>Lun</span><span>Mar</span><span>Mié</span>
-      <span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
-    </div>
-
-    <section id="calendarGrid" class="calendar-grid"></section>
-<section id="alarmBanner" class="alarm-banner hidden">
-  <div class="alarm-info">
-    <strong id="alarmTitle">¡Recordatorio!</strong>
-    <p id="alarmDetail"></p>
-  </div>
-  <div class="alarm-actions">
-    <button id="snoozeAlarmBtn" type="button">+5 min</button>
-    <button id="stopAlarmBtn" type="button">Detener</button>
-  </div>
-</section>
-    <section class="day-panel">
-      <h2 id="selectedDateLabel">Selecciona un día</h2>
-      <form id="taskForm" class="task-form">
-        <input id="taskTime" type="time" /><select id="taskNotifyBefore" aria-label="Avisar antes">
-  <option value="0">A la hora</option>
-  <option value="1440">1 día antes</option>
-  <option value="60">1 hora antes</option>
-  <option value="15">15 min antes</option>
-</select>
-        <input id="taskInput" type="text" placeholder="Ej: Reunión, trámite, compra..." required />
-        <button type="submit">Agregar</button>
-      </form>
-<div class="notify-bar">
-  <button id="enableNotifBtn" type="button" class="secondary-btn">Activar avisos en el celular</button>
-  <span id="notifStatus" class="notify-status">Alarma activa al abrir/usar la app</span>
-</div>
-      <ul id="taskList" class="task-list"></ul>
+        <button id="openCameraBtn" type="button" class="menu-card active-card">
+          <span class="menu-icon">📷</span>
+          <span class="menu-label">Cámara</span>
+        </button>
+      </div>
     </section>
+
+    <!-- VISTA 2: AGENDA (oculta al principio) -->
+    <section id="agendaView" class="hidden">
+      <div class="nav-bar">
+        <button id="backHomeBtn" type="button" class="secondary-btn">← Inicio</button>
+        <span class="nav-bar-title">Agenda</span>
+      </div>
+
+      <header class="top-bar">
+        <button id="prevMonth" aria-label="Mes anterior">◀</button>
+        <h1 id="monthTitle">Mes Año</h1>
+        <button id="nextMonth" aria-label="Mes siguiente">▶</button>
+      </header>
+
+      <div class="weekdays">
+        <span>Lun</span><span>Mar</span><span>Mié</span>
+        <span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+      </div>
+
+      <section id="calendarGrid" class="calendar-grid"></section>
+
+      <section id="alarmBanner" class="alarm-banner hidden">
+        <div class="alarm-info">
+          <strong id="alarmTitle">¡Recordatorio!</strong>
+          <p id="alarmDetail"></p>
+        </div>
+        <div class="alarm-actions">
+          <button id="snoozeAlarmBtn" type="button">+5 min</button>
+          <button id="stopAlarmBtn" type="button">Detener</button>
+        </div>
+      </section>
+
+      <section class="day-panel">
+        <h2 id="selectedDateLabel">Selecciona un día</h2>
+        <form id="taskForm" class="task-form">
+          <input id="taskTime" type="time" />
+          <select id="taskNotifyBefore" aria-label="Avisar antes">
+            <option value="0">A la hora</option>
+            <option value="1440">1 día antes</option>
+            <option value="60">1 hora antes</option>
+            <option value="15">15 min antes</option>
+          </select>
+          <input id="taskInput" type="text" placeholder="Ej: Reunión, trámite, compra..." required />
+          <button type="submit">Agregar</button>
+        </form>
+
+        <div class="notify-bar">
+          <button id="enableNotifBtn" type="button" class="secondary-btn">Activar avisos en el celular</button>
+          <span id="notifStatus" class="notify-status">Alarma activa al abrir/usar la app</span>
+        </div>
+
+        <ul id="taskList" class="task-list"></ul>
+      </section>
+    </section>
+
     <!-- VISTA 3: CÁMARA Y FOTOS -->
-<section id="cameraView" class="hidden">
-  <div class="nav-bar">
-    <button id="backFromCameraBtn" type="button" class="secondary-btn">← Inicio</button>
-    <span class="nav-bar-title">Cámara</span>
-  </div>
+    <section id="cameraView" class="hidden">
+      <div class="nav-bar">
+        <button id="backFromCameraBtn" type="button" class="secondary-btn">← Inicio</button>
+        <span class="nav-bar-title">Cámara</span>
+      </div>
 
-  <div class="camera-panel">
-    <button id="takePhotoBtn" type="button" class="camera-trigger-btn">
-  📷 Sacar foto rápido
-</button>
-<input
-  id="cameraInput"
-  type="file"
-  accept="image/*"
-  capture="environment"
-  style="display: none;"
-/>
-```[span_5](start_span)[span_5](end_span)
-    <p id="cameraStatus" class="notify-status">Las fotos se guardan en esta app</p>
-  </div>
+      <div class="camera-panel">
+        <button id="takePhotoBtn" type="button" class="camera-trigger-btn">
+          📷 Sacar foto rápido
+        </button>
+        <input
+          id="cameraInput"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          style="display: none;"
+        />
+        <p id="cameraStatus" class="notify-status">Las fotos se guardan en esta app</p>
+      </div>
 
-  <div id="photoGallery" class="photo-gallery"></div>
-</section>
+      <div id="photoGallery" class="photo-gallery"></div>
+    </section>
   </main>
 
   <script src="app.js"></script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/Agenda-Celular/sw.js").catch(() => {});
-    });
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/Agenda-Celular/sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
